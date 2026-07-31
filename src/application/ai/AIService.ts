@@ -11,7 +11,7 @@ export class AIService {
   ) {}
 
   public async generateResponse(prompt: string): Promise<string> {
-    const preparedPrompt = this.promptBuilder.build(this.conversationSession.getMessages(), prompt);
+    const preparedPrompt = this.promptBuilder.build(this.conversationSession, prompt);
     const response = await this.aiClient.ask(preparedPrompt);
 
     this.conversationSession.addMessage('user', prompt.trim());
