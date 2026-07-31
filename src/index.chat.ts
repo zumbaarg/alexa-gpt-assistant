@@ -1,9 +1,11 @@
 import { AIService } from './application/ai/index.js';
+import { ConversationSession } from './application/conversation/index.js';
 import { OpenAIClient } from './infrastructure/ai/index.js';
 import { logger } from './infrastructure/logger/index.js';
 import { TerminalAlexaSimulator } from './presentation/cli/TerminalAlexaSimulator.js';
 
-const simulator = new TerminalAlexaSimulator(new AIService(new OpenAIClient()));
+const conversationSession = new ConversationSession();
+const simulator = new TerminalAlexaSimulator(new AIService(new OpenAIClient(), undefined, conversationSession));
 
 try {
   await simulator.start();
