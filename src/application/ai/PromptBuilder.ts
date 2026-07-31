@@ -1,3 +1,4 @@
+import type { ConversationMessage } from '../conversation/index.js';
 import { AssistantInstructions } from './AssistantInstructions.js';
 
 /**
@@ -11,13 +12,28 @@ export class PromptBuilder {
     private readonly assistantInstructions: AssistantInstructions = new AssistantInstructions(),
   ) {}
 
-  public build(prompt: string): string {
+  public build(history: readonly ConversationMessage[], prompt: string): string {
     const instructions = this.assistantInstructions.getInstructions();
+    const userPrompt = prompt.trim();
 
-    if (instructions.length > 0) {
-      return `${instructions}\n\n${prompt}`;
+    if (userPrompt.length === 0) {
+      return prompt;
     }
 
-    return prompt;
+    if (instructions.length === 0 && history.length === 0) {
+      return prompt;
+    }
+
+    return [
+      ...(instructions.length > 0 ? [instructions] : []),
+      ...history.map((message) => this.formatMessage(message)),
+      this.formatMessage({ role: 'user', content: userPrompt }),
+    ].join('\n\n');
+  }
+
+  private formatMessage(message: ConversationMessage): string {
+    const speaker = message.role === 'user' ? 'User' : 'Assistant';
+
+    return `${speaker}: ${message.content}`;
   }
 }
