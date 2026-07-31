@@ -1,5 +1,7 @@
-import type { ConversationMessage } from '../conversation/index.js';
+import { ConversationSession, type ConversationMessage } from '../conversation/index.js';
 import { AssistantInstructions } from './AssistantInstructions.js';
+
+const DEFAULT_HISTORY_WINDOW_SIZE = 20;
 
 /**
  * Central prompt-construction boundary for application behavior.
@@ -10,11 +12,13 @@ import { AssistantInstructions } from './AssistantInstructions.js';
 export class PromptBuilder {
   public constructor(
     private readonly assistantInstructions: AssistantInstructions = new AssistantInstructions(),
+    private readonly historyWindowSize: number = DEFAULT_HISTORY_WINDOW_SIZE,
   ) {}
 
-  public build(history: readonly ConversationMessage[], prompt: string): string {
+  public build(conversationSession: ConversationSession, prompt: string): string {
     const instructions = this.assistantInstructions.getInstructions();
     const userPrompt = prompt.trim();
+    const history = conversationSession.getRecentMessages(this.historyWindowSize);
 
     if (userPrompt.length === 0) {
       return prompt;
