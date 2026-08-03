@@ -1,6 +1,7 @@
 import { getIntentName, getRequestType, getSlotValue, type RequestHandler } from 'ask-sdk-core';
 
 import { AIService } from '../../../application/ai/index.js';
+import { CONTINUE_CONVERSATION_REPROMPT } from '../ConversationReprompt.js';
 import { createPlainTextResponse } from '../createPlainTextResponse.js';
 
 const MISSING_MESSAGE = 'No entendí tu mensaje. Por favor, intenta nuevamente.';
@@ -18,12 +19,16 @@ export function createChatIntentHandler(aiService: AIService): RequestHandler {
       const message = getSlotValue(handlerInput.requestEnvelope, 'message')?.trim();
 
       if (message === undefined || message.length === 0) {
-        return createPlainTextResponse(handlerInput, MISSING_MESSAGE);
+        return createPlainTextResponse(
+          handlerInput,
+          MISSING_MESSAGE,
+          CONTINUE_CONVERSATION_REPROMPT,
+        );
       }
 
       const response = await aiService.generateResponse(message);
 
-      return createPlainTextResponse(handlerInput, response);
+      return createPlainTextResponse(handlerInput, response, CONTINUE_CONVERSATION_REPROMPT);
     },
   };
 }
