@@ -1,3 +1,4 @@
+import { trimToUndefined } from '../../shared/text/index.js';
 import { ConversationSession, type ConversationMessage } from '../conversation/index.js';
 import { AssistantInstructions } from './AssistantInstructions.js';
 
@@ -17,10 +18,10 @@ export class PromptBuilder {
 
   public build(conversationSession: ConversationSession, prompt: string): string {
     const instructions = this.assistantInstructions.getInstructions();
-    const userPrompt = prompt.trim();
+    const userPrompt = trimToUndefined(prompt);
     const history = conversationSession.getRecentMessages(this.historyWindowSize);
 
-    if (userPrompt.length === 0) {
+    if (userPrompt === undefined) {
       return prompt;
     }
 

@@ -1,7 +1,9 @@
-import { getIntentName, getRequestType, getSlotValue, type RequestHandler } from 'ask-sdk-core';
+import { getSlotValue, type RequestHandler } from 'ask-sdk-core';
 
 import { AIService } from '../../../application/ai/index.js';
+import { trimToUndefined } from '../../../shared/text/index.js';
 import { createPlainTextResponse } from '../createPlainTextResponse.js';
+import { isIntentRequest } from './requestMatchers.js';
 
 const MISSING_MESSAGE = 'No entendí tu mensaje. Por favor, intenta nuevamente.';
 
@@ -9,15 +11,12 @@ const MISSING_MESSAGE = 'No entendí tu mensaje. Por favor, intenta nuevamente.'
 export function createChatIntentHandler(aiService: AIService): RequestHandler {
   return {
     canHandle(handlerInput) {
-      return (
-        getRequestType(handlerInput.requestEnvelope) === 'IntentRequest' &&
-        getIntentName(handlerInput.requestEnvelope) === 'ChatIntent'
-      );
+      return isIntentRequest(handlerInput, 'ChatIntent');
     },
     async handle(handlerInput) {
-      const message = getSlotValue(handlerInput.requestEnvelope, 'message')?.trim();
+      const message = trimToUndefined(getSlotValue(handlerInput.requestEnvelope, 'message'));
 
-      if (message === undefined || message.length === 0) {
+      if (message === undefined) {
         return createPlainTextResponse(handlerInput, MISSING_MESSAGE);
       }
 
