@@ -40,5 +40,8 @@
     "noUncheckedSideEffectImports": true,
     "moduleDetection": "force",
     "skipLibCheck": true,
-  }
+  },
+
+  // The build emits application code only; tests are type-checked by tsconfig.test.json.
+  "include": ["src"]
 }
