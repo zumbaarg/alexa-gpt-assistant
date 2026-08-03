@@ -9,7 +9,10 @@ try {
 
   const response = await aiService.generateResponse('Tell me a joke about programming.');
 
-  logger.info({ event: 'application.response.generated', response }, 'OpenAI responded successfully');
+  logger.info(
+    { event: 'application.response.generated', responseLength: response.length },
+    'OpenAI responded successfully',
+  );
   logger.info({ event: 'application.ready' }, 'Application ready');
 } catch (error: unknown) {
   logger.fatal({ err: error }, 'Application failed to start');
