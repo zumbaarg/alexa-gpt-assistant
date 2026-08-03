@@ -10,6 +10,12 @@ Each class has one clearly defined responsibility. Keep methods focused, prefer 
 
 Each User Story should produce one focused pull request with one clear objective. Include only changes necessary for that objective. Avoid opportunistic refactoring, renaming, or reorganization while implementing an unrelated story.
 
+## Branch Workflow
+
+Before implementing a User Story, create and switch to a dedicated branch named `feature/us-XXX`, where `XXX` is the story identifier. Create the branch from an up-to-date `development` branch unless the requester explicitly identifies a different base or target branch.
+
+Do not reuse an unrelated feature branch. If the expected branch already exists, verify its base and working-tree status before making changes. Keep all implementation changes for the story on that branch.
+
 ## Layer Responsibilities
 
 ### Presentation
