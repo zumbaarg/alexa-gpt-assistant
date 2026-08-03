@@ -2,6 +2,7 @@ import { createInterface } from 'node:readline/promises';
 import { stdin, stdout } from 'node:process';
 
 import { AIService } from '../../application/ai/index.js';
+import { OpenAIError } from '../../infrastructure/ai/index.js';
 import { logger } from '../../infrastructure/logger/index.js';
 
 const EXIT_COMMANDS = new Set(['exit', 'salir']);
@@ -28,7 +29,7 @@ export class TerminalAlexaSimulator {
     try {
       while (!interrupted) {
         activeQuestion = new AbortController();
-        const input = await this.readInput(terminal, activeQuestion, interrupted);
+        const input = await this.readInput(terminal, activeQuestion);
         activeQuestion = undefined;
 
         if (input === undefined || this.isExitCommand(input)) {
@@ -56,12 +57,11 @@ export class TerminalAlexaSimulator {
   private async readInput(
     terminal: ReturnType<typeof createInterface>,
     controller: AbortController,
-    interrupted: boolean,
   ): Promise<string | undefined> {
     try {
       return await terminal.question(PROMPT, { signal: controller.signal });
     } catch (error: unknown) {
-      if (interrupted && error instanceof Error && error.name === 'AbortError') {
+      if (controller.signal.aborted && error instanceof Error && error.name === 'AbortError') {
         return undefined;
       }
 
@@ -80,6 +80,11 @@ export class TerminalAlexaSimulator {
       stdout.write(`\n${response}\n\n`);
     } catch (error: unknown) {
       logger.error({ err: error, event: 'cli.chat.response.failed' }, 'Unable to generate assistant response');
+
+      if (!(error instanceof OpenAIError)) {
+        throw error;
+      }
+
       stdout.write('\nNo pude generar una respuesta. Intenta nuevamente.\n\n');
     }
   }
