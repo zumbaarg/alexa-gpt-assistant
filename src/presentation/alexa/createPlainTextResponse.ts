@@ -5,24 +5,20 @@ function createPlainTextSpeech(message: string): ui.PlainTextOutputSpeech {
   return { type: 'PlainText', text: message };
 }
 
-/** Builds a plain-text Alexa response through the SDK response builder. */
+/** Builds a plain-text Alexa response through the SDK response builder, keeping the session open. */
 export function createPlainTextResponse(
   handlerInput: HandlerInput,
   message: string,
-  reprompt?: string,
+  reprompt: string = message,
 ): Response {
-  const responseBuilder = handlerInput.responseBuilder.speak(message);
+  const response = handlerInput.responseBuilder
+    .speak(message)
+    .reprompt(reprompt)
+    .withShouldEndSession(false)
+    .getResponse();
 
-  if (reprompt !== undefined) {
-    responseBuilder.reprompt(reprompt).withShouldEndSession(false);
-  }
-
-  const response = responseBuilder.getResponse();
   response.outputSpeech = createPlainTextSpeech(message);
-
-  if (reprompt !== undefined) {
-    response.reprompt = { outputSpeech: createPlainTextSpeech(reprompt) };
-  }
+  response.reprompt = { outputSpeech: createPlainTextSpeech(reprompt) };
 
   return response;
 }
