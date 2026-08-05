@@ -69,6 +69,7 @@ export class OpenAIClient implements AIClient {
       const response = await this.client.responses.create({
         model: config.OPENAI_MODEL,
         input,
+        max_output_tokens: config.OPENAI_MAX_OUTPUT_TOKENS,
       });
       const output = response.output_text.trim();
 
