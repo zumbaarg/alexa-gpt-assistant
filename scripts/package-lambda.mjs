@@ -11,7 +11,7 @@ const stagingDirectory = join(rootDirectory, '.lambda-package');
 const outputArchive = join(rootDirectory, 'lambda.zip');
 const temporaryArchive = join(rootDirectory, 'lambda.zip.tmp');
 const npmCommand = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-const requiredDirectories = ['application', 'infrastructure', 'presentation'];
+const requiredDirectories = ['application', 'infrastructure', 'presentation', 'shared'];
 
 async function runNpm(argumentsList, currentWorkingDirectory) {
   await new Promise((resolve, reject) => {
