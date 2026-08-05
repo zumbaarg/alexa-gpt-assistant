@@ -22,13 +22,15 @@ async function runNpm(argumentsList, currentWorkingDirectory) {
     });
 
     processHandle.on('error', reject);
-    processHandle.on('exit', (exitCode) => {
+    processHandle.on('exit', (exitCode, signal) => {
       if (exitCode === 0) {
         resolve();
         return;
       }
 
-      reject(new Error(`npm ${argumentsList.join(' ')} failed with exit code ${exitCode ?? 'unknown'}.`));
+      const reason = signal !== null ? `signal ${signal}` : `exit code ${exitCode ?? 'unknown'}`;
+
+      reject(new Error(`npm ${argumentsList.join(' ')} failed with ${reason}.`));
     });
   });
 }
@@ -56,28 +58,69 @@ async function createArchive() {
     output.on('close', resolve);
     output.on('error', reject);
     archive.on('error', reject);
+    archive.on('warning', reject);
     archive.pipe(output);
     archive.directory(stagingDirectory, false);
-    archive.finalize();
+    archive.finalize().catch(reject);
   });
 
   await rm(outputArchive, { force: true });
   await rename(temporaryArchive, outputArchive);
 }
 
+async function cleanUp() {
+  const results = await Promise.allSettled([
+    rm(stagingDirectory, { recursive: true, force: true }),
+    rm(temporaryArchive, { force: true }),
+  ]);
+  const failure = results.find((result) => result.status === 'rejected');
+
+  if (failure !== undefined) {
+    throw failure.reason;
+  }
+}
+
 async function packageLambda() {
   await runNpm(['run', 'build'], rootDirectory);
-  await access(join(distDirectory, 'lambda.js'));
+
+  const lambdaEntryPoint = join(distDirectory, 'lambda.js');
+
+  try {
+    await access(lambdaEntryPoint);
+  } catch (error) {
+    throw new Error(`Build output is missing the Lambda entry point at ${lambdaEntryPoint}.`, { cause: error });
+  }
+
   await rm(stagingDirectory, { recursive: true, force: true });
   await mkdir(stagingDirectory, { recursive: true });
+
+  let packagingError;
 
   try {
     await copyRuntimeFiles();
     await createArchive();
-  } finally {
-    await rm(stagingDirectory, { recursive: true, force: true });
-    await rm(temporaryArchive, { force: true });
+  } catch (error) {
+    packagingError = error;
+  }
+
+  try {
+    await cleanUp();
+  } catch (cleanUpError) {
+    if (packagingError === undefined) {
+      throw cleanUpError;
+    }
+
+    process.stderr.write(`Failed to clean up packaging artifacts: ${String(cleanUpError)}\n`);
+  }
+
+  if (packagingError !== undefined) {
+    throw packagingError;
   }
 }
 
-await packageLambda();
+try {
+  await packageLambda();
+} catch (error) {
+  process.stderr.write(`Lambda packaging failed: ${error instanceof Error ? error.stack ?? error.message : String(error)}\n`);
+  process.exitCode = 1;
+}

@@ -15,6 +15,6 @@ try {
   );
   logger.info({ event: 'application.ready' }, 'Application ready');
 } catch (error: unknown) {
-  logger.fatal({ err: error }, 'Application failed to start');
-  process.exit(1);
+  logger.fatal({ err: error, event: 'application.failed' }, 'Application failed to start');
+  process.exitCode = 1;
 }
