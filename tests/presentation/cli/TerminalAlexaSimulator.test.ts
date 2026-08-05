@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { AIService } from '../../../src/application/ai/AIService.js';
+import { OpenAIError } from '../../../src/infrastructure/ai/index.js';
 import { TerminalAlexaSimulator } from '../../../src/presentation/cli/TerminalAlexaSimulator.js';
 
 const mocks = vi.hoisted(() => ({
@@ -102,7 +103,7 @@ describe('TerminalAlexaSimulator', () => {
 
   it('reports a friendly message and logs when the application fails', async () => {
     answersWith('hola', 'exit');
-    const failure = new Error('boom');
+    const failure = new OpenAIError('boom');
     const service = {
       generateResponse: vi.fn(async () => {
         throw failure;

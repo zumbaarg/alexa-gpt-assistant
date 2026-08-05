@@ -28,7 +28,10 @@ async function invoke(
   aiService: AIService,
   request: Record<string, unknown>,
 ): Promise<ResponseEnvelope> {
-  const handler = createAlexaSkillHandler(aiService);
+  const handler = createAlexaSkillHandler({
+    skillId: 'application-id',
+    createAIService: () => aiService,
+  });
 
   return new Promise((resolve, reject) => {
     handler(createRequestEnvelope(request), {} as never, (error, response) => {

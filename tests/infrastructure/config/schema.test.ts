@@ -10,6 +10,7 @@ describe('environmentSchema', () => {
       NODE_ENV: 'development',
       OPENAI_API_KEY: 'key',
       OPENAI_MODEL: 'gpt-5.5',
+      OPENAI_MAX_OUTPUT_TOKENS: 512,
       LOG_LEVEL: 'info',
     });
   });

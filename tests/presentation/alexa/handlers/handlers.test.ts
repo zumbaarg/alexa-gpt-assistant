@@ -83,7 +83,7 @@ describe('AlexaErrorHandler', () => {
       err: error,
       event: 'alexa.request.failed',
       requestType: 'LaunchRequest',
-      intentName: undefined,
+      intent: undefined,
       slots: undefined,
     });
   });
@@ -98,7 +98,7 @@ describe('AlexaErrorHandler', () => {
 
     expect(mocks.loggerError.mock.calls[0]?.[0]).toMatchObject({
       requestType: 'IntentRequest',
-      intentName: 'ChatIntent',
+      intent: 'ChatIntent',
       slots,
     });
   });
@@ -113,7 +113,7 @@ describe('createChatIntentHandler', () => {
     });
 
   it('handles ChatIntent only', () => {
-    const handler = createChatIntentHandler(createAIService().service);
+    const handler = createChatIntentHandler(() => createAIService().service);
 
     expect(handler.canHandle(chatIntentInput('hola'))).toBe(true);
     expect(
@@ -126,7 +126,7 @@ describe('createChatIntentHandler', () => {
 
   it('speaks the assistant response for the trimmed slot value', async () => {
     const { service, generateResponse } = createAIService('la respuesta');
-    const handler = createChatIntentHandler(service);
+    const handler = createChatIntentHandler(() => service);
 
     const response = await handler.handle(chatIntentInput('  hola  '));
 
@@ -136,7 +136,7 @@ describe('createChatIntentHandler', () => {
 
   it('asks the user to retry when the slot is missing', async () => {
     const { service, generateResponse } = createAIService();
-    const handler = createChatIntentHandler(service);
+    const handler = createChatIntentHandler(() => service);
 
     const response = await handler.handle(chatIntentInput());
 
@@ -146,7 +146,7 @@ describe('createChatIntentHandler', () => {
 
   it('asks the user to retry when the slot is blank', async () => {
     const { service, generateResponse } = createAIService();
-    const handler = createChatIntentHandler(service);
+    const handler = createChatIntentHandler(() => service);
 
     const response = await handler.handle(chatIntentInput('   '));
 
@@ -156,11 +156,14 @@ describe('createChatIntentHandler', () => {
 
   it('propagates application failures so the error handler can respond', async () => {
     const failure = new Error('boom');
-    const handler = createChatIntentHandler({
-      generateResponse: vi.fn(async () => {
-        throw failure;
-      }),
-    } as unknown as AIService);
+    const handler = createChatIntentHandler(
+      () =>
+        ({
+          generateResponse: vi.fn(async () => {
+            throw failure;
+          }),
+        }) as unknown as AIService,
+    );
 
     await expect(handler.handle(chatIntentInput('hola'))).rejects.toBe(failure);
   });

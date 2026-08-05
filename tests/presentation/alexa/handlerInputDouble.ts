@@ -18,9 +18,17 @@ export function createHandlerInputDouble(options: HandlerInputDoubleOptions = {}
           intent: { name: options.intentName, slots: options.slots },
         };
 
+  let sessionAttributes: Record<string, unknown> = {};
+
   return {
     requestEnvelope: { version: '1.0', request } as unknown as RequestEnvelope,
     responseBuilder: ResponseFactory.init(),
+    attributesManager: {
+      getSessionAttributes: () => sessionAttributes,
+      setSessionAttributes: (attributes: Record<string, unknown>) => {
+        sessionAttributes = attributes;
+      },
+    },
   } as unknown as HandlerInput;
 }
 

@@ -92,7 +92,7 @@ describe('OpenAIClient', () => {
     const client = new OpenAIClient(createCostCalculator());
 
     await expect(client.ask('  hola  ')).resolves.toBe('respuesta');
-    expect(mocks.create).toHaveBeenCalledWith({ model: 'gpt-5.5', input: 'hola' });
+    expect(mocks.create).toHaveBeenCalledWith({ model: 'gpt-5.5', input: 'hola', max_output_tokens: 512 });
   });
 
   it('logs start and completion telemetry sharing one request id', async () => {

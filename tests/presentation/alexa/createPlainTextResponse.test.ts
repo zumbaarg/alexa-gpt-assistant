@@ -10,11 +10,11 @@ describe('createPlainTextResponse', () => {
     expect(response.outputSpeech).toEqual({ type: 'PlainText', text: 'hola <b>mundo</b>' });
   });
 
-  it('leaves the session decision to the SDK when there is no reprompt', () => {
+  it('keeps the session open and reuses the message as reprompt by default', () => {
     const response = createPlainTextResponse(createHandlerInputDouble(), 'hola');
 
-    expect(response.reprompt).toBeUndefined();
-    expect(response.shouldEndSession).toBeUndefined();
+    expect(repromptText(response)).toBe('hola');
+    expect(response.shouldEndSession).toBe(false);
   });
 
   it('keeps the session open and adds a plain-text reprompt when one is given', () => {

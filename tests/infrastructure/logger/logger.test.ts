@@ -2,12 +2,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => {
   const instance = { info: vi.fn() };
+  const transportInstance = { target: 'pino-pretty', on: vi.fn() };
   const pino = vi.fn((_options: unknown, _transport?: unknown) => instance);
 
   return {
     instance,
+    transportInstance,
     pino: Object.assign(pino, {
-      transport: vi.fn(() => ({ target: 'pino-pretty' })),
+      transport: vi.fn(() => transportInstance),
       stdTimeFunctions: { isoTime: () => ',"time":"now"' },
     }),
   };
@@ -66,6 +68,6 @@ describe('logger', () => {
       target: 'pino-pretty',
       options: { colorize: true, translateTime: 'SYS:standard', singleLine: true },
     });
-    expect(mocks.pino.mock.calls[0]?.[1]).toEqual({ target: 'pino-pretty' });
+    expect(mocks.pino.mock.calls[0]?.[1]).toBe(mocks.transportInstance);
   });
 });
