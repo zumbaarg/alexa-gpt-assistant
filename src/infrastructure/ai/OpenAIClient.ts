@@ -2,6 +2,8 @@ import OpenAI from 'openai';
 import { randomUUID } from 'node:crypto';
 
 import type { AIClient } from '../../domain/interfaces/AIClient.js';
+import { roundTo } from '../../shared/number/index.js';
+import { trimToUndefined } from '../../shared/text/index.js';
 import { config } from '../config/config.js';
 import { logger } from '../logger/index.js';
 import {
@@ -44,7 +46,7 @@ function durationInMilliseconds(startTime: bigint): number {
   const elapsedNanoseconds = process.hrtime.bigint() - startTime;
   const elapsedMilliseconds = Number(elapsedNanoseconds) / 1_000_000;
 
-  return Math.round(elapsedMilliseconds * 10) / 10;
+  return roundTo(elapsedMilliseconds, 1);
 }
 
 /** OpenAI-backed implementation of the domain's text-generation boundary. */
@@ -57,9 +59,9 @@ export class OpenAIClient implements AIClient {
   }
 
   public async ask(preparedInput: string): Promise<string> {
-    const input = preparedInput.trim();
+    const input = trimToUndefined(preparedInput);
 
-    if (input.length === 0) {
+    if (input === undefined) {
       throw new OpenAIError('The AI prompt must not be empty.');
     }
 

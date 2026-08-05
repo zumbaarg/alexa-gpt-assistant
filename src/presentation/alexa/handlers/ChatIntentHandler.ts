@@ -1,9 +1,11 @@
-import { getIntentName, getRequestType, getSlotValue, type RequestHandler } from 'ask-sdk-core';
+import { getSlotValue, type RequestHandler } from 'ask-sdk-core';
 
 import { ConversationSession } from '../../../application/conversation/index.js';
+import { trimToUndefined } from '../../../shared/text/index.js';
 import { createPlainTextResponse } from '../createPlainTextResponse.js';
 import { readConversationHistory, writeConversationHistory } from '../conversationAttributes.js';
 import type { AIServiceFactory } from '../AIServiceFactory.js';
+import { isIntentRequest } from './requestMatchers.js';
 
 const MISSING_MESSAGE = 'No entendí tu mensaje. Por favor, intenta nuevamente.';
 const TOO_LONG_MESSAGE = 'Tu mensaje es demasiado largo. Por favor, intenta con algo más corto.';
@@ -13,15 +15,12 @@ const MAX_MESSAGE_LENGTH = 500;
 export function createChatIntentHandler(createAIService: AIServiceFactory): RequestHandler {
   return {
     canHandle(handlerInput) {
-      return (
-        getRequestType(handlerInput.requestEnvelope) === 'IntentRequest' &&
-        getIntentName(handlerInput.requestEnvelope) === 'ChatIntent'
-      );
+      return isIntentRequest(handlerInput, 'ChatIntent');
     },
     async handle(handlerInput) {
-      const message = getSlotValue(handlerInput.requestEnvelope, 'message')?.trim();
+      const message = trimToUndefined(getSlotValue(handlerInput.requestEnvelope, 'message'));
 
-      if (message === undefined || message.length === 0) {
+      if (message === undefined) {
         return createPlainTextResponse(handlerInput, MISSING_MESSAGE);
       }
 

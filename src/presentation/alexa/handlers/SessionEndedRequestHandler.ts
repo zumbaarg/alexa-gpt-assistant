@@ -1,11 +1,12 @@
-import { getRequestType, type RequestHandler } from 'ask-sdk-core';
+import { type RequestHandler } from 'ask-sdk-core';
 import type { SessionEndedRequest } from 'ask-sdk-model';
 
 import { logger } from '../../../infrastructure/logger/index.js';
+import { isRequestType } from './requestMatchers.js';
 
 export const SessionEndedRequestHandler: RequestHandler = {
   canHandle(handlerInput) {
-    return getRequestType(handlerInput.requestEnvelope) === 'SessionEndedRequest';
+    return isRequestType(handlerInput, 'SessionEndedRequest');
   },
   handle(handlerInput) {
     const request = handlerInput.requestEnvelope.request as SessionEndedRequest;
