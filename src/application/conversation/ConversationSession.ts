@@ -2,7 +2,11 @@ import type { ConversationMessage, ConversationRole } from './ConversationMessag
 
 /** In-memory conversation history scoped to a single application execution. */
 export class ConversationSession {
-  private readonly messages: ConversationMessage[] = [];
+  private readonly messages: ConversationMessage[];
+
+  public constructor(initialMessages: readonly ConversationMessage[] = []) {
+    this.messages = [...initialMessages];
+  }
 
   public addMessage(role: ConversationRole, content: string): void {
     this.messages.push({ role, content });

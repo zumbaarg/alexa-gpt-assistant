@@ -10,6 +10,7 @@ export const OPENAI_TELEMETRY_EVENT = {
   REQUEST_STARTED: 'openai.request.started',
   REQUEST_COMPLETED: 'openai.request.completed',
   REQUEST_FAILED: 'openai.request.failed',
+  PRICING_MISSING: 'openai.pricing.missing',
 } as const;
 
 export type AIProvider = (typeof AI_PROVIDER)[keyof typeof AI_PROVIDER];
@@ -49,4 +50,8 @@ export interface OpenAIRequestFailureTelemetry extends OpenAIRequestContext {
   readonly metrics: OpenAIRequestMetrics;
   readonly errorType: string;
   readonly errorMessage: string;
+  readonly statusCode?: number;
+  readonly errorCode?: string;
+  readonly providerRequestId?: string;
+  readonly causeMessage?: string;
 }

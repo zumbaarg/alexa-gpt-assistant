@@ -17,14 +17,26 @@ function createTransport() {
     return undefined;
   }
 
-  return pino.transport({
-    target: 'pino-pretty',
-    options: {
-      colorize: true,
-      translateTime: 'SYS:standard',
-      singleLine: true,
-    },
-  });
+  try {
+    const transport = pino.transport({
+      target: 'pino-pretty',
+      options: {
+        colorize: true,
+        translateTime: 'SYS:standard',
+        singleLine: true,
+      },
+    });
+
+    transport.on('error', (error: unknown) => {
+      process.stderr.write(`Log transport failed, falling back to standard output: ${String(error)}\n`);
+    });
+
+    return transport;
+  } catch (error: unknown) {
+    process.stderr.write(`Unable to start log transport, falling back to standard output: ${String(error)}\n`);
+
+    return undefined;
+  }
 }
 
 /**

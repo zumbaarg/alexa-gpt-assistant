@@ -1,3 +1,5 @@
+import { roundTo } from '../../shared/number/index.js';
+
 export interface ModelPricing {
   readonly inputPerMillionTokensUsd: number;
   readonly outputPerMillionTokensUsd: number;
@@ -5,7 +7,6 @@ export interface ModelPricing {
 
 const TOKENS_PER_MILLION = 1_000_000;
 const COST_DECIMAL_PLACES = 6;
-const COST_ROUNDING_FACTOR = 10 ** COST_DECIMAL_PLACES;
 
 const MODEL_PRICING: Readonly<Record<string, ModelPricing>> = Object.freeze({
   'gpt-5.5': Object.freeze({
@@ -35,6 +36,6 @@ export class CostCalculator {
       (inputTokens / TOKENS_PER_MILLION) * pricing.inputPerMillionTokensUsd +
       (outputTokens / TOKENS_PER_MILLION) * pricing.outputPerMillionTokensUsd;
 
-    return Math.round(cost * COST_ROUNDING_FACTOR) / COST_ROUNDING_FACTOR;
+    return roundTo(cost, COST_DECIMAL_PLACES);
   }
 }

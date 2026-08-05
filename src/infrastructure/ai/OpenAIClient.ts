@@ -2,6 +2,8 @@ import OpenAI from 'openai';
 import { randomUUID } from 'node:crypto';
 
 import type { AIClient } from '../../domain/interfaces/AIClient.js';
+import { roundTo } from '../../shared/number/index.js';
+import { trimToUndefined } from '../../shared/text/index.js';
 import { config } from '../config/config.js';
 import { logger } from '../logger/index.js';
 import {
@@ -28,10 +30,12 @@ function translateOpenAIError(error: unknown): OpenAIError {
     return error;
   }
 
-  if (error instanceof OpenAI.APIError && typeof error.status === 'number') {
+  if (error instanceof OpenAI.APIError) {
     return new OpenAIError('OpenAI request failed.', {
       cause: error,
-      statusCode: error.status,
+      ...(typeof error.status === 'number' ? { statusCode: error.status } : {}),
+      ...(typeof error.code === 'string' ? { code: error.code } : {}),
+      ...(typeof error.requestID === 'string' ? { providerRequestId: error.requestID } : {}),
     });
   }
 
@@ -42,21 +46,22 @@ function durationInMilliseconds(startTime: bigint): number {
   const elapsedNanoseconds = process.hrtime.bigint() - startTime;
   const elapsedMilliseconds = Number(elapsedNanoseconds) / 1_000_000;
 
-  return Math.round(elapsedMilliseconds * 10) / 10;
+  return roundTo(elapsedMilliseconds, 1);
 }
 
 /** OpenAI-backed implementation of the domain's text-generation boundary. */
 export class OpenAIClient implements AIClient {
   private readonly client: OpenAI;
+  private readonly modelsWithoutPricing = new Set<string>();
 
   public constructor(private readonly costCalculator: CostCalculator = new CostCalculator()) {
     this.client = new OpenAI({ apiKey: config.OPENAI_API_KEY });
   }
 
   public async ask(preparedInput: string): Promise<string> {
-    const input = preparedInput.trim();
+    const input = trimToUndefined(preparedInput);
 
-    if (input.length === 0) {
+    if (input === undefined) {
       throw new OpenAIError('The AI prompt must not be empty.');
     }
 
@@ -69,6 +74,7 @@ export class OpenAIClient implements AIClient {
       const response = await this.client.responses.create({
         model: config.OPENAI_MODEL,
         input,
+        max_output_tokens: config.OPENAI_MAX_OUTPUT_TOKENS,
       });
       const output = response.output_text.trim();
 
@@ -123,7 +129,19 @@ export class OpenAIClient implements AIClient {
       metrics: this.createMetrics(undefined, startedAt),
       errorType: error.name,
       errorMessage: error.message,
+      ...(error.statusCode !== undefined ? { statusCode: error.statusCode } : {}),
+      ...(error.code !== undefined ? { errorCode: error.code } : {}),
+      ...(error.providerRequestId !== undefined ? { providerRequestId: error.providerRequestId } : {}),
+      ...this.describeCause(error.cause),
     };
+  }
+
+  private describeCause(cause: unknown): { causeMessage?: string } {
+    if (cause === undefined) {
+      return {};
+    }
+
+    return { causeMessage: cause instanceof Error ? `${cause.name}: ${cause.message}` : String(cause) };
   }
 
   private createRequestContext(requestId: string): OpenAIRequestContext {
@@ -149,16 +167,34 @@ export class OpenAIClient implements AIClient {
       };
     }
 
+    const estimatedCostUsd = this.costCalculator.estimateCost(
+      config.OPENAI_MODEL,
+      usage.input_tokens,
+      usage.output_tokens,
+    );
+
+    if (estimatedCostUsd === null) {
+      this.warnAboutMissingPricing(config.OPENAI_MODEL);
+    }
+
     return {
       durationMs: durationInMilliseconds(startedAt),
       inputTokens: usage.input_tokens,
       outputTokens: usage.output_tokens,
       totalTokens: usage.total_tokens,
-      estimatedCostUsd: this.costCalculator.estimateCost(
-        config.OPENAI_MODEL,
-        usage.input_tokens,
-        usage.output_tokens,
-      ),
+      estimatedCostUsd,
     };
+  }
+
+  private warnAboutMissingPricing(model: string): void {
+    if (this.modelsWithoutPricing.has(model)) {
+      return;
+    }
+
+    this.modelsWithoutPricing.add(model);
+    logger.warn(
+      { event: OPENAI_TELEMETRY_EVENT.PRICING_MISSING, provider: AI_PROVIDER.OPENAI, model },
+      'No pricing configured for model; estimated cost is unavailable',
+    );
   }
 }

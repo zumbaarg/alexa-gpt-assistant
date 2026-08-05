@@ -58,6 +58,12 @@ Use structured logs. Application logs business events; Infrastructure logs techn
 
 Telemetry belongs to Infrastructure and measures duration, provider-reported token usage, estimated cost, provider, and model. It must not expose provider implementation details to Application.
 
+## Unit Tests
+
+Unit tests run on Vitest and live in `tests/`, mirroring the `src/` layout with a `*.test.ts` suffix. Run `npm test` for the suite, `npm run test:coverage` for the coverage report, and `npm run typecheck` to type-check sources and tests together.
+
+Test at the layer that owns the behavior: Application and Domain use fakes for the `AIClient` boundary; Infrastructure tests cover provider mappings, configuration validation, telemetry, and error translation; Presentation tests assert the responses and prompts produced for the user. Provider SDKs, the logger, and the terminal are replaced with doubles so tests never perform network or console I/O. Composition roots (`src/index*.ts`, `src/lambda.ts`, barrel files) and type-only modules are excluded from coverage.
+
 ## Future Evolution
 
 Conversation memory, runtime tools, Alexa, and multiple AI providers are expected future capabilities. Add them through the established boundaries so they do not require an architectural redesign.

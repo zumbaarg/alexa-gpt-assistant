@@ -11,7 +11,7 @@ function createConfig(environment: NodeJS.ProcessEnv): Readonly<Environment> {
       .map((issue) => `  - ${issue.path.join('.') || 'environment'}: ${issue.message}`)
       .join('\n');
 
-    throw new Error(`Invalid application configuration:\n${details}`);
+    throw new Error(`Invalid application configuration:\n${details}`, { cause: result.error });
   }
 
   return Object.freeze(result.data);
