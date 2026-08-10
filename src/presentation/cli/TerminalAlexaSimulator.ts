@@ -12,7 +12,10 @@ export class TerminalAlexaSimulator {
   public constructor(private readonly aiService: AIService) {}
 
   public async start(): Promise<void> {
-    const terminal = createInterface({ input: stdin, output: stdout });
+    const terminal = createInterface({
+      input: stdin as unknown as NodeJS.ReadableStream,
+      output: stdout as unknown as NodeJS.WritableStream,
+    });
     let interrupted = false;
     let activeQuestion: AbortController | undefined;
 

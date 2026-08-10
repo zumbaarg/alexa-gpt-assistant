@@ -6,8 +6,8 @@ const DEFAULT_HISTORY_WINDOW_SIZE = 20;
 /**
  * Central prompt-construction boundary for application behavior.
  *
- * It intentionally preserves the existing input until a future story defines
- * an approved change to assistant instructions.
+ * It separates assistant instructions from user messages and preserves history
+ * in a bounded, future-friendly structure.
  */
 export class PromptBuilder {
   public constructor(
@@ -16,7 +16,6 @@ export class PromptBuilder {
   ) {}
 
   public build(conversationSession: ConversationSession, prompt: string): string {
-    const instructions = this.assistantInstructions.getInstructions();
     const userPrompt = prompt.trim();
     const history = conversationSession.getRecentMessages(this.historyWindowSize);
 
@@ -24,15 +23,24 @@ export class PromptBuilder {
       return prompt;
     }
 
-    if (instructions.length === 0 && history.length === 0) {
-      return prompt;
+    const promptParts: string[] = [];
+    const instructions = this.assistantInstructions.getInstructions();
+
+    if (instructions.length > 0) {
+      promptParts.push(this.formatSystemInstructions(instructions));
     }
 
-    return [
-      ...(instructions.length > 0 ? [instructions] : []),
-      ...history.map((message) => this.formatMessage(message)),
-      this.formatMessage({ role: 'user', content: userPrompt }),
-    ].join('\n\n');
+    if (history.length > 0) {
+      promptParts.push(...history.map((message) => this.formatMessage(message)));
+    }
+
+    promptParts.push(this.formatMessage({ role: 'user', content: userPrompt }));
+
+    return promptParts.join('\n\n');
+  }
+
+  private formatSystemInstructions(instructions: string): string {
+    return `System: ${instructions}`;
   }
 
   private formatMessage(message: ConversationMessage): string {
