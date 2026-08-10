@@ -1,0 +1,45 @@
+{
+  "version": "1.0",
+  "session": {
+    "new": false,
+    "sessionId": "SessionId.local-test-chat",
+    "application": {
+      "applicationId": "amzn1.ask.skill.local-test"
+    },
+    "user": {
+      "userId": "amzn1.ask.account.local-test"
+    }
+  },
+  "context": {
+    "System": {
+      "application": {
+        "applicationId": "amzn1.ask.skill.local-test"
+      },
+      "user": {
+        "userId": "amzn1.ask.account.local-test"
+      },
+      "device": {
+        "deviceId": "amzn1.ask.device.local-test",
+        "supportedInterfaces": {}
+      },
+      "apiEndpoint": "https://api.amazonalexa.com"
+    }
+  },
+  "request": {
+    "type": "IntentRequest",
+    "requestId": "EdwRequestId.local-chat",
+    "timestamp": "2026-08-03T00:00:00Z",
+    "locale": "es-AR",
+    "intent": {
+      "name": "ChatIntent",
+      "confirmationStatus": "NONE",
+      "slots": {
+        "message": {
+          "name": "message",
+          "value": "Decime hola en una frase corta.",
+          "confirmationStatus": "NONE"
+        }
+      }
+    }
+  }
+}

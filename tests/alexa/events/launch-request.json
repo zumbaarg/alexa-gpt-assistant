@@ -1,0 +1,34 @@
+{
+  "version": "1.0",
+  "session": {
+    "new": true,
+    "sessionId": "SessionId.local-test-launch",
+    "application": {
+      "applicationId": "amzn1.ask.skill.local-test"
+    },
+    "user": {
+      "userId": "amzn1.ask.account.local-test"
+    }
+  },
+  "context": {
+    "System": {
+      "application": {
+        "applicationId": "amzn1.ask.skill.local-test"
+      },
+      "user": {
+        "userId": "amzn1.ask.account.local-test"
+      },
+      "device": {
+        "deviceId": "amzn1.ask.device.local-test",
+        "supportedInterfaces": {}
+      },
+      "apiEndpoint": "https://api.amazonalexa.com"
+    }
+  },
+  "request": {
+    "type": "LaunchRequest",
+    "requestId": "EdwRequestId.local-launch",
+    "timestamp": "2026-08-03T00:00:00Z",
+    "locale": "es-AR"
+  }
+}

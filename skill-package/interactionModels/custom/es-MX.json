@@ -1,0 +1,51 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "sabelo todo",
+      "intents": [
+        {
+          "name": "ChatIntent",
+          "slots": [
+            {
+              "name": "message",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "decime {message}",
+            "preguntá {message}",
+            "preguntale {message}",
+            "contame {message}",
+            "explicame {message}",
+            "quiero saber {message}",
+            "respondé {message}",
+            "decí {message}"
+          ]
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": [
+            "ayuda"
+          ]
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": [
+            "detener"
+          ]
+        },
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": [
+            "cancelar"
+          ]
+        }
+      ],
+      "types": []
+    },
+    "dialog": {
+      "intents": []
+    },
+    "prompts": []
+  }
+}
